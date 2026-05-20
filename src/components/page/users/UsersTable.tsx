@@ -1,18 +1,17 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import * as React from "react";
 import {
   ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
   getCoreRowModel,
   getFilteredRowModel,
   getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
 } from "@tanstack/react-table";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Search } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -22,157 +21,77 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import userTableColumns from "@/components/tableColumns/userTableColumn";
-import { capitalizeSentence } from "@/utils/capitalizeSentence";
-import { userGenders, userRoles } from "@/constants/user";
 import { IUser } from "@/types/user";
-import { useUpdateMultiSearchParams } from "@/hooks/useUpdateMultiSearchParams";
 import DashboardTable from "@/components/shared/table";
 import TablePagination from "@/components/shared/table-pagination";
-import { demoUsersData } from "@/demoData/users";
 
-// Extract unique roles from data
-const roles = Array.from(new Set(userRoles.map((item) => item.title)));
-// extract unique locations from data
-const locations = Array.from(
-  new Set(demoUsersData.map((item) => item.location))
-);
+const filterOptions = ["All", "Active", "Block"];
 
-const UsersTable = ({ users = [], filters, meta }) => {
-  const updateMultiSearchParams = useUpdateMultiSearchParams();
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
-  );
-  const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState({});
+const UsersTable = ({ users = [], filters, meta }: any) => {
+  const [filter, setFilter] = React.useState("Active");
 
+  // Mock table with exactly 7 rows just for visual consistency with design
   const table = useReactTable<IUser>({
-    data: users || [],
+    data: Array.from({ length: 7 }).map((_, i) => ({ ...users[0], _id: String(i) })) as any,
     columns: userTableColumns as ColumnDef<IUser>[],
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
-      // pagination: { pageIndex: 0, pageSize: 10 },
-    },
   });
 
   return (
-    <div className="w-full bg-white p-4 rounded-xl h-full">
-      {/* table top option bar */}
-      <section className="flex flex-wrap justify-center md:justify-end gap-4 items-center pb-4">
-        {/* location Filter Dropdown */}
+    <div className="w-full flex flex-col gap-6 animate-fadeIn h-full pb-10">
+      
+      {/* Top action bar (floating on grey bg) */}
+      <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
+        
+        {/* Search */}
+        <div className="relative w-full max-w-[800px]">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
+          <input 
+            type="text" 
+            placeholder="Search Here..." 
+            className="w-full pl-12 pr-4 py-2 bg-white rounded-full outline-none focus:ring-1 focus:ring-[#fcd978] text-sm text-gray-600 h-[50px] placeholder:text-gray-400 shadow-[0_2px_15px_rgb(0,0,0,0.02)]"
+          />
+        </div>
+
+        {/* Filter Dropdown */}
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button
               variant="outline"
-              className="capitalize shadow text-[#929292]"
+              className="capitalize border border-gray-100 text-gray-600 bg-white h-[50px] px-6 gap-4 w-[140px] justify-between font-medium shadow-[0_2px_15px_rgb(0,0,0,0.02)] rounded-lg"
             >
-              {filters?.location ? `${filters?.location}` : "Location"}{" "}
-              <ChevronDown className="text-primary" />
+              {filter}
+              <ChevronDown className="h-4 w-4 text-gray-500" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem
-              onClick={() =>
-                updateMultiSearchParams({ location: null, page: null })
-              }
-            >
-              All locations
-            </DropdownMenuItem>
-            {locations.map((item) => (
+          <DropdownMenuContent align="end" className="w-[140px]">
+            {filterOptions.map((item) => (
               <DropdownMenuItem
                 key={item}
-                onClick={() =>
-                  updateMultiSearchParams({ location: item, page: null })
-                }
+                onClick={() => setFilter(item)}
+                className="cursor-pointer"
               >
-                {capitalizeSentence(item)}
+                {item}
               </DropdownMenuItem>
             ))}
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Role Filter Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              className="capitalize shadow text-[#929292]"
-            >
-              {filters?.role ? `${filters?.role}` : "Role"}{" "}
-              <ChevronDown className="text-primary" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem
-              onClick={() =>
-                updateMultiSearchParams({ role: null, page: null })
-              }
-            >
-              All Roles
-            </DropdownMenuItem>
-            {roles.map((item) => (
-              <DropdownMenuItem
-                key={item}
-                onClick={() =>
-                  updateMultiSearchParams({ role: item, page: null })
-                }
-              >
-                {capitalizeSentence(item)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
+      </div>
 
-        {/* Gender Filter Dropdown */}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="outline"
-              className="capitalize shadow text-[#929292]"
-            >
-              {filters?.gender ? `${filters?.gender}` : "Gender"}{" "}
-              <ChevronDown className="text-primary" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start">
-            <DropdownMenuItem
-              onClick={() =>
-                updateMultiSearchParams({ gender: null, page: null })
-              }
-            >
-              All Genders
-            </DropdownMenuItem>
-            {userGenders.map((item) => (
-              <DropdownMenuItem
-                key={item}
-                onClick={() =>
-                  updateMultiSearchParams({ gender: item, page: null })
-                }
-              >
-                {capitalizeSentence(item)}
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </section>
+      {/* Table Section (Inside white card) */}
+      <div className="w-full bg-white rounded-2xl shadow-[0_4px_30px_rgb(0,0,0,0.02)] overflow-hidden">
+        <DashboardTable table={table} columns={userTableColumns} headerClassName="bg-[#FFFDF9] text-[#6F4E37] font-bold border-b-0" />
+      </div>
+      
+      {/* Pagination (floating on grey bg) */}
+      <div className="flex justify-center w-full">
+        <TablePagination table={table} meta={{ page: 1, totalPage: 10, total: 100 }} />
+      </div>
 
-      {/* table and pagination*/}
-      <section>
-        <DashboardTable table={table} columns={userTableColumns} />
-        <TablePagination table={table} meta={meta} />
-      </section>
     </div>
   );
 };

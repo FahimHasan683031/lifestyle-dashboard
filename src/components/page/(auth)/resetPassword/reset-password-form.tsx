@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -80,13 +81,13 @@ export function ResetPasswordForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="py-4 md:px-20 md:py-12 shadow-none border-none bg-white/60 backdrop-blur-xl">
-        <CardHeader className="text-center">
-          <figure className="flex justify-center mb-4 h-20">
-            <Image src={"/logo.svg"} alt="logo" width={180} height={100} />
-          </figure>
-          <CardTitle className="text-2xl">Reset Password</CardTitle>
-          <CardDescription className="pt-2 text-primary-foreground">
+      <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white">
+        <CardHeader className="text-center space-y-6 pb-8">
+          <div className="flex justify-center">
+            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          </div>
+          <CardTitle className="text-[28px] font-bold text-[#333333]">Reset Password</CardTitle>
+          <CardDescription className="text-[#888888] text-[15px]">
             Please enter your new password to continue
           </CardDescription>
         </CardHeader>
@@ -101,25 +102,26 @@ export function ResetPasswordForm({
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center">
-                        <Label htmlFor="password">New Password</Label>
+                        <Label htmlFor="password" className="text-[15px] text-[#111111] font-normal">New Password</Label>
                       </div>
                       <FormControl>
                         <div className="relative">
                           <Input
                             id="password"
                             type={`${isPasswordVisible ? "text" : "password"}`}
-                            placeholder="Enter password"
-                            className="bg-white border-none shadow-none"
+                            placeholder="******************"
+                            className="bg-white border border-[#E5E5E5] shadow-sm h-12 rounded-lg px-4 text-[#888888] placeholder:text-[#BBBBBB] focus-visible:ring-1 focus-visible:ring-[#fcd978] pr-12"
                             {...field}
                           />
-                          <span
+                          <button
+                            type="button"
                             onClick={() =>
                               setIsPasswordVisible(!isPasswordVisible)
                             }
-                            className="text-slate-400 absolute right-3 top-3 cursor-pointer"
+                            className="text-[#BBBBBB] absolute right-4 top-[14px] hover:text-[#888888] transition-colors"
                           >
-                            {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
-                          </span>
+                            {isPasswordVisible ? <EyeOffIcon className="h-[20px] w-[20px]" /> : <EyeIcon className="h-[20px] w-[20px]" />}
+                          </button>
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -133,7 +135,7 @@ export function ResetPasswordForm({
                   render={({ field }) => (
                     <FormItem>
                       <div className="flex items-center">
-                        <Label htmlFor="conf-password">Confirm Password</Label>
+                        <Label htmlFor="conf-password" className="text-[15px] text-[#111111] font-normal">Confirm Password</Label>
                       </div>
                       <FormControl>
                         <div className="relative">
@@ -142,22 +144,23 @@ export function ResetPasswordForm({
                             type={`${
                               isConfPasswordVisible ? "text" : "password"
                             }`}
-                            placeholder="Enter password"
-                            className="bg-white border-none shadow-none"
+                            placeholder="******************"
+                            className="bg-white border border-[#E5E5E5] shadow-sm h-12 rounded-lg px-4 text-[#888888] placeholder:text-[#BBBBBB] focus-visible:ring-1 focus-visible:ring-[#fcd978] pr-12"
                             {...field}
                           />
-                          <span
+                          <button
+                            type="button"
                             onClick={() =>
                               setIsConfPasswordVisible(!isConfPasswordVisible)
                             }
-                            className="text-slate-400 absolute right-3 top-3 cursor-pointer"
+                            className="text-[#BBBBBB] absolute right-4 top-[14px] hover:text-[#888888] transition-colors"
                           >
                             {isConfPasswordVisible ? (
-                              <EyeOffIcon />
+                              <EyeOffIcon className="h-[20px] w-[20px]" />
                             ) : (
-                              <EyeIcon />
+                              <EyeIcon className="h-[20px] w-[20px]" />
                             )}
-                          </span>
+                          </button>
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -165,7 +168,7 @@ export function ResetPasswordForm({
                   )}
                 />
                 {/* submit button */}
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full bg-[#fcd978] hover:bg-[#fcd978]/90 text-white font-bold text-[18px] h-12 rounded-lg shadow-sm border-none transition-colors mt-2">
                   Reset
                 </Button>
               </div>

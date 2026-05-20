@@ -37,7 +37,7 @@ PaginationItem.displayName = "PaginationItem";
 type PaginationLinkProps = {
   isActive?: boolean;
 } & Pick<ButtonProps, "size"> &
-  React.ComponentProps<"span">;
+  React.ComponentProps<"a">;
 
 const PaginationLink = ({
   className,
@@ -45,16 +45,15 @@ const PaginationLink = ({
   size = "icon",
   ...props
 }: PaginationLinkProps) => (
-  <span
+  <a
     aria-current={isActive ? "page" : undefined}
     className={cn(
       buttonVariants({
         variant: isActive ? "default" : "ghost",
         size,
       }),
-      isActive ? "rounded-full hover:bg-primary-foreground" : "",
-      "rounded-full",
-      "cursor-pointer",
+      "rounded-full min-w-8 h-8",
+      isActive ? "bg-[#fcd978] hover:bg-[#fcd978]/90 text-white shadow-none" : "hover:bg-gray-100 text-gray-500",
       className
     )}
     {...props}

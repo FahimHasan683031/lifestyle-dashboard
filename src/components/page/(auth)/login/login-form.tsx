@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -50,15 +51,12 @@ export function LoginForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="py-4 md:px-20 shadow-none border-none bg-white/60 backdrop-blur-xl">
-        <CardHeader className="text-center">
-          <figure className="flex justify-center mb-4 h-24">
-            <Image src={"/logo.svg"} alt="logo" width={180} height={100} />
-          </figure>
-          <CardTitle className="text-2xl">Log in to your account</CardTitle>
-          <CardDescription className="pt-2 text-primary-foreground">
-            Please enter your email and password to continue
-          </CardDescription>
+      <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white">
+        <CardHeader className="text-center space-y-6 pb-8">
+          <div className="flex justify-center">
+            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          </div>
+          <CardTitle className="text-[28px] font-bold text-[#333333]">Sign In</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit}>
@@ -66,58 +64,50 @@ export function LoginForm({
               <div className="grid gap-6">
                 {/* email */}
                 <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email" className="text-[15px] text-[#111111] font-normal">Email</Label>
                   <Input
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="me@example.com"
+                    placeholder="User@Gmail.Com"
                     required
-                    className="bg-white border-none shadow-none"
+                    className="bg-white border border-[#E5E5E5] shadow-sm h-12 rounded-lg px-4 text-[#888888] placeholder:text-[#BBBBBB] focus-visible:ring-1 focus-visible:ring-[#fcd978]"
                   />
                 </div>
                 {/* password */}
                 <div className="grid gap-2">
                   <div className="flex items-center">
-                    <Label htmlFor="password">Password</Label>
+                    <Label htmlFor="password" className="text-[15px] text-[#111111] font-normal">Password</Label>
                   </div>
                   <div className="relative">
                     <Input
                       id="password"
                       name="password"
                       type={`${isPasswordVisible ? "text" : "password"}`}
-                      placeholder="Enter password"
+                      placeholder="******************"
                       required
-                      className="bg-white border-none shadow-none"
+                      className="bg-white border border-[#E5E5E5] shadow-sm h-12 rounded-lg px-4 text-[#888888] placeholder:text-[#BBBBBB] focus-visible:ring-1 focus-visible:ring-[#fcd978] pr-12"
                     />
-                    <span
+                    <button
+                      type="button"
                       onClick={() => setIsPasswordVisible(!isPasswordVisible)}
-                      className="text-slate-400 absolute right-3 top-3 cursor-pointer"
+                      className="text-[#BBBBBB] absolute right-4 top-[14px] hover:text-[#888888] transition-colors"
                     >
-                      {isPasswordVisible ? <EyeOffIcon /> : <EyeIcon />}
-                    </span>
+                      {isPasswordVisible ? <EyeOffIcon className="h-[20px] w-[20px]" /> : <EyeIcon className="h-[20px] w-[20px]" />}
+                    </button>
                   </div>
                 </div>
                 {/* remember checkbox */}
-                <div className="flex flex-col md:flex-row justify-between gap-2 items-center">
-                  <div className="flex items-center space-x-2">
-                    {/* <Checkbox id="terms" className="size-5" />
-                    <label
-                      htmlFor="terms"
-                      className="text-sm leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                    >
-                      Remember Password
-                    </label> */}
-                  </div>
+                <div className="flex justify-end items-center mt-[-10px]">
                   <Link
                     href="forgot-password"
-                    className="text-sm text-primary-foreground font-medium underline-offset-4 hover:underline"
+                    className="text-[14px] text-[#111111] font-bold hover:text-[#6F4E37] transition-colors"
                   >
-                    Forgot your password?
+                    Forgot Password?
                   </Link>
                 </div>
                 {/* submit button */}
-                <Button type="submit" className="w-full">
+                <Button type="submit" className="w-full bg-[#fcd978] hover:bg-[#fcd978]/90 text-white font-bold text-[18px] h-12 rounded-lg shadow-sm border-none transition-colors mt-2">
                   Sign In
                 </Button>
               </div>

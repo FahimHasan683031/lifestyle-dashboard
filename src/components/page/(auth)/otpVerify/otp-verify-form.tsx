@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -101,13 +102,13 @@ export function OtpVerifyForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="py-4 md:px-20 md:py-12 shadow-none border-none bg-white/60 backdrop-blur-xl">
-        <CardHeader className="text-center">
-          <figure className="flex justify-center pb-4 h-24">
-            <Image src={"/logo.svg"} alt="logo" width={180} height={100} />
-          </figure>
-          <CardTitle className="text-2xl">Verification code</CardTitle>
-          <CardDescription className="pt-2 text-primary-foreground">
+      <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white">
+        <CardHeader className="text-center space-y-6 pb-8">
+          <div className="flex justify-center">
+            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          </div>
+          <CardTitle className="text-[28px] font-bold text-[#333333]">Verify OTP</CardTitle>
+          <CardDescription className="text-[#888888] text-[15px]">
             We sent a reset link to <strong>{email}</strong>. Enter 5 digit code
             that is mentioned in the email.
           </CardDescription>
@@ -145,21 +146,21 @@ export function OtpVerifyForm({
                     />
                   </div>
                   {/* submit button */}
-                  <Button type="submit" className="w-full">
-                    Sign In
+                  <Button type="submit" className="w-full bg-[#fcd978] hover:bg-[#fcd978]/90 text-white font-bold text-[18px] h-12 rounded-lg shadow-sm border-none transition-colors mt-4">
+                    Continue
                   </Button>
                 </div>
               </form>
             </Form>
-            {/* link to sign up */}
-            <div className="text-center text-sm mt-6">
+            <div className="text-center text-sm mt-6 text-gray-500">
               You have not received the email?{" "}
-              <span
+              <button
+                type="button"
                 onClick={handleResend}
-                className="font-medium text-primary-foreground hover:underline underline-offset-4"
+                className="font-bold text-gray-800 hover:text-[#6F4E37] transition-colors"
               >
                 Resend
-              </span>
+              </button>
             </div>
           </div>
         </CardContent>

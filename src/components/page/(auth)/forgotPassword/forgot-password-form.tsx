@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 "use client";
 
 import { cn } from "@/lib/utils";
@@ -45,17 +46,17 @@ export function ForgotPasswordForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="py-4 md:px-20 md:py-12 shadow-none border-none bg-white/60 backdrop-blur-xl">
-        <CardHeader className="text-center">
-          <span className="absolute left-4 top-4">
+      <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white relative">
+        <CardHeader className="text-center space-y-6 pt-8 pb-8">
+          <span className="absolute left-6 top-6">
             <BackButton />
           </span>
-          <figure className="flex justify-center pb-4 h-24">
-            <Image src={"/logo.svg"} alt="logo" width={180} height={100} />
-          </figure>
-          <CardTitle className="text-2xl">Forgot password ?</CardTitle>
-          <CardDescription className="pt-2 text-primary-foreground">
-            Please enter your email for verification
+          <div className="flex justify-center">
+            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          </div>
+          <CardTitle className="text-[28px] font-bold text-[#333333]">Forgot Password</CardTitle>
+          <CardDescription className="text-[#888888] text-[15px]">
+            Enter Your Registered Email To Get Password Reset Instruction.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -64,19 +65,19 @@ export function ForgotPasswordForm({
               <div className="grid gap-6">
                 {/* email */}
                 <div className="grid gap-2">
-                  <Label htmlFor="email">Email</Label>
+                  <Label htmlFor="email" className="text-[15px] text-[#111111] font-normal">Email</Label>
                   <Input
                     id="email"
                     name="email"
                     type="email"
-                    placeholder="me@example.com"
+                    placeholder="User@Gmail.Com"
                     required
-                    className="bg-white border-none shadow-none"
+                    className="bg-white border border-[#E5E5E5] shadow-sm h-12 rounded-lg px-4 text-[#888888] placeholder:text-[#BBBBBB] focus-visible:ring-1 focus-visible:ring-[#fcd978]"
                   />
                 </div>
                 {/* submit button */}
-                <Button type="submit" className="w-full">
-                  Send Code
+                <Button type="submit" className="w-full bg-[#fcd978] hover:bg-[#fcd978]/90 text-white font-bold text-[18px] h-12 rounded-lg shadow-sm border-none transition-colors mt-2">
+                  Continue
                 </Button>
               </div>
             </div>

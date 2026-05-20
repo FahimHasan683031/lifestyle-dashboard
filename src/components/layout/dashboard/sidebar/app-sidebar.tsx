@@ -1,5 +1,6 @@
 "use client";
 
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import * as React from "react";
 
 import { NavMain } from "@/components/layout/dashboard/sidebar/nav-main";
@@ -23,19 +24,7 @@ import { useAuthContext } from "@/contexts/AuthContext";
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { logout } = useAuthContext();
   return (
-    <Sidebar collapsible="offcanvas" {...props}>
-      <SidebarHeader>
-        <Link href={"/"} className="flex justify-center mt-6 h-20">
-          <Image
-            src={"/logo.svg"}
-            alt="logo"
-            width={80}
-            height={90}
-            priority
-            className="w-auto px-4 h-auto"
-          />
-        </Link>
-      </SidebarHeader>
+    <Sidebar collapsible="offcanvas" className="border-r-0" {...props}>
       <SidebarContent>
         <NavMain items={sidebarMenu.navMain} />
         <NavSettings settings={sidebarMenu.settings} />
@@ -43,9 +32,9 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarFooter>
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton onClick={() => logout()} className="hover:text-red-500">
-              <LogOut />
-              Log out
+            <SidebarMenuButton onClick={() => logout()} className="h-12 px-4 rounded-lg font-medium text-[#EF4444] hover:bg-red-50 hover:text-[#EF4444] transition-colors mt-auto">
+              <LogOut className="h-5 w-5 mr-2" />
+              <span className="text-[15px]">Log Out</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

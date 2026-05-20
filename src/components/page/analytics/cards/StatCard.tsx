@@ -1,76 +1,38 @@
 import React from "react";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 interface StatCardProps {
   title: string;
   value: string;
-  change: string;
-  isPositive: boolean;
   icon: React.ReactNode;
-  color: "blue" | "green" | "purple" | "amber" | "red";
+  iconColorClass?: string;
+  className?: string;
 }
 
 const StatCard: React.FC<StatCardProps> = ({
   title,
   value,
-  change,
-  isPositive,
   icon,
-  color,
+  iconColorClass = "text-gray-500",
+  className,
 }) => {
-  // Map color string to Tailwind classes
-  const colorMap = {
-    blue: {
-      bg: "bg-blue-100",
-      text: "text-blue-800",
-    },
-    green: {
-      bg: "bg-green-100",
-      text: "text-green-800",
-    },
-    purple: {
-      bg: "bg-purple-100",
-      text: "text-purple-800",
-    },
-    amber: {
-      bg: "bg-amber-100",
-      text: "text-amber-800",
-    },
-    red: {
-      bg: "bg-red-100",
-      text: "text-red-800",
-    },
-  };
-
-  const colorClasses = colorMap[color];
-
   return (
-    <div className="bg-white p-6 rounded-lg border hover:shadow-md transition-shadow duration-300">
-      <div className="flex items-center mb-4">
-        <div
-          className={`p-3 rounded-full ${colorClasses.bg} ${colorClasses.text} mr-4`}
-        >
-          {icon}
-        </div>
-        <h3 className="text-lg font-medium text-gray-700">{title}</h3>
+    <div
+      className={cn(
+        "relative bg-white rounded-2xl shadow-sm border border-gray-50 overflow-hidden flex flex-col items-center justify-center p-8 z-0",
+        className
+      )}
+    >
+      <div className="flex items-center gap-2 mb-4 z-10">
+        <span className={iconColorClass}>{icon}</span>
+        <h3 className="text-[16px] font-medium text-gray-500">{title}</h3>
       </div>
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-2xl font-bold text-gray-900">{value}</p>
-        </div>
-        <div
-          className={`flex items-center text-sm font-medium ${
-            isPositive ? "text-green-600" : "text-red-600"
-          }`}
-        >
-          {isPositive ? (
-            <ArrowUp className="h-4 w-4 mr-1" />
-          ) : (
-            <ArrowDown className="h-4 w-4 mr-1" />
-          )}
-          {change}
-        </div>
+      <div className="z-10">
+        <p className="text-[32px] font-bold text-[#333333]">{value}</p>
       </div>
+      
+      {/* Curved bottom accent */}
+      <div className="absolute bottom-0 left-0 right-0 h-12 bg-[#FDF8F0] -z-10 rounded-t-[100%] scale-110 translate-y-2"></div>
     </div>
   );
 };
