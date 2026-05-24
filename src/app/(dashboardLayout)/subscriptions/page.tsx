@@ -1,25 +1,32 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Crown, MinusCircle, Pen, PlusCircle, Trash2, Loader2, CheckCircle2, DollarSign, Smartphone } from "lucide-react";
+import { MinusCircle, Pen, PlusCircle, Trash2, Loader2, CheckCircle2, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import toast from "react-hot-toast";
 import { myFetch } from "@/utils/myFetch";
 
+interface Plan {
+  _id: string;
+  title: string;
+  description: string;
+  price: number;
+  duration: "1 month" | "3 months" | "6 months" | "1 year";
+  paymentType: "Monthly" | "Yearly";
+  appleProductId?: string;
+  googleProductId?: string;
+  features: string[];
+}
+
 export default function SubscriptionManagementPage() {
-  const [plans, setPlans] = useState<any[]>([]);
-  const [meta, setMeta] = useState<any>({
-    activeSubscriptions: 0,
-    expiredSubscriptions: 0,
-    failedSubscriptions: 0,
-  });
+  const [plans, setPlans] = useState<Plan[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Dialog state
   const [isOpen, setIsOpen] = useState(false);
-  const [editingPlan, setEditingPlan] = useState<any | null>(null);
+  const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
 
   // Form states
   const [title, setTitle] = useState("");
@@ -31,21 +38,16 @@ export default function SubscriptionManagementPage() {
   const [googleProductId, setGoogleProductId] = useState("");
   const [features, setFeatures] = useState<string[]>([""]);
 
-  // Fetch plans and subscription meta metrics from backend
+  // Fetch plans from backend
   const loadPlans = async () => {
     try {
       const res = await myFetch("/plan", { cache: "no-store" });
       if (res.success && res.data) {
         setPlans(res.data.plans || []);
-        setMeta(res.data.meta || {
-          activeSubscriptions: 0,
-          expiredSubscriptions: 0,
-          failedSubscriptions: 0,
-        });
       } else {
         toast.error(res.message || "Failed to load subscription plans.");
       }
-    } catch (err) {
+    } catch {
       toast.error("Failed to connect to subscription services.");
     } finally {
       setIsLoading(false);
@@ -92,7 +94,7 @@ export default function SubscriptionManagementPage() {
   };
 
   // Open Dialog for Plan editing
-  const handleOpenEdit = (plan: any) => {
+  const handleOpenEdit = (plan: Plan) => {
     setEditingPlan(plan);
     setTitle(plan.title || "");
     setDescription(plan.description || "");
@@ -157,7 +159,7 @@ export default function SubscriptionManagementPage() {
       } else {
         toast.error(res.message || "Failed to save subscription package details.");
       }
-    } catch (err) {
+    } catch {
       toast.error("An unexpected error occurred during submission.");
     } finally {
       setIsSubmitting(false);
@@ -181,7 +183,7 @@ export default function SubscriptionManagementPage() {
       } else {
         toast.error(res.message || "Failed to delete plan.");
       }
-    } catch (err) {
+    } catch {
       toast.error("An error occurred during deletion.");
     }
   };
@@ -203,7 +205,7 @@ export default function SubscriptionManagementPage() {
 
   return (
     <div className="flex flex-col w-full h-full animate-fadeIn pb-10">
-      
+
       {/* Action Header Area */}
       <div className="flex justify-between items-center mb-8">
         <div>
@@ -280,7 +282,7 @@ export default function SubscriptionManagementPage() {
                     <label className="block font-bold text-gray-800 mb-2 text-[14px]">Payment Type <span className="text-red-500">*</span></label>
                     <select
                       value={paymentType}
-                      onChange={(e: any) => setPaymentType(e.target.value)}
+                      onChange={(e) => setPaymentType(e.target.value as "Monthly" | "Yearly")}
                       disabled={isSubmitting}
                       className="w-full border border-gray-200 rounded-xl h-12 px-4 outline-none focus:ring-1 focus:ring-[#fcd978] text-gray-700 bg-[#FAF9F6] font-medium disabled:opacity-60"
                     >
@@ -295,7 +297,7 @@ export default function SubscriptionManagementPage() {
                   <label className="block font-bold text-gray-800 mb-2 text-[14px]">Duration <span className="text-red-500">*</span></label>
                   <select
                     value={duration}
-                    onChange={(e: any) => setDuration(e.target.value)}
+                    onChange={(e) => setDuration(e.target.value as "1 month" | "3 months" | "6 months" | "1 year")}
                     disabled={isSubmitting}
                     className="w-full border border-gray-200 rounded-xl h-12 px-4 outline-none focus:ring-1 focus:ring-[#fcd978] text-gray-700 bg-[#FAF9F6] font-medium disabled:opacity-60"
                   >

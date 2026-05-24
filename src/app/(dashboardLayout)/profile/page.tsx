@@ -76,7 +76,7 @@ export default function ProfilePage() {
         } else {
           toast.error(res.message || "Failed to load profile details.");
         }
-      } catch (err) {
+      } catch {
         toast.error("An error occurred while loading profile.");
       } finally {
         setIsLoading(false);
@@ -137,7 +137,7 @@ export default function ProfilePage() {
       } else {
         toast.error(res.message || "Failed to update profile information.");
       }
-    } catch (err) {
+    } catch {
       toast.error("An unexpected error occurred during update.");
     } finally {
       setIsSubmitting(false);
@@ -174,7 +174,7 @@ export default function ProfilePage() {
       } else {
         toast.error(res.message || "Failed to change password.");
       }
-    } catch (err) {
+    } catch {
       toast.error("An unexpected error occurred during update.");
     } finally {
       setIsSubmitting(false);

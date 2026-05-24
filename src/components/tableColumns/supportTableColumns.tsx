@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ColumnDef } from "@tanstack/react-table";
+import { ColumnDef, Row, Table } from "@tanstack/react-table";
 import { Eye, Trash2, Calendar, Loader2, Image as ImageIcon } from "lucide-react";
 import { ISupportTicket } from "@/types/support";
 import {
@@ -15,22 +15,26 @@ import DeleteModal from "@/components/modals/DeleteModal";
 import { config } from "@/config/env-config";
 
 // ActionCell component holding local state for controlled Radix Dialog
-const ActionCell = ({ row, table }: { row: any; table: any }) => {
+const ActionCell = ({ row, table }: { row: Row<ISupportTicket>; table: Table<ISupportTicket> }) => {
   const item = row.original;
-  const { onUpdateStatus, onDelete } = (table.options.meta as any) || {};
+  const meta = table.options.meta as {
+    onUpdateStatus?: (id: string, status: string) => Promise<void>;
+    onDelete?: (id: string) => Promise<void>;
+  } | undefined;
+  const { onUpdateStatus, onDelete } = meta || {};
   const [isOpen, setIsOpen] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
 
   const handleUpdate = async (status: 'resolved' | 'ignored' | 'pending') => {
     setIsUpdating(true);
     if (onUpdateStatus) {
-      await onUpdateStatus(item._id, status);
+      await onUpdateStatus(item._id.toString(), status);
     }
     setIsUpdating(false);
     setIsOpen(false);
   };
 
-  const user = item.user;
+  const user = item.user as unknown as { fullName?: string; email?: string; image?: string } | undefined;
   const name = user?.fullName || "User";
   const email = user?.email || "No Email";
   const avatarUrl = user?.image ? (user.image.startsWith("http") ? user.image : `${config.serverURL}${user.image}`) : null;
@@ -134,7 +138,7 @@ const ActionCell = ({ row, table }: { row: any; table: any }) => {
             <div className="flex items-center gap-3 border-t border-gray-100 pt-5 mt-2">
               <div className="flex items-center gap-2">
                 <DeleteModal
-                  itemId={item._id}
+                  itemId={item._id.toString()}
                   action={async (id) => {
                     if (onDelete) await onDelete(id);
                     setIsOpen(false);
@@ -188,8 +192,8 @@ const supportTableColumns: ColumnDef<ISupportTicket>[] = [
     accessorKey: "user",
     header: () => <div className="font-bold">User</div>,
     cell: ({ row }) => {
-      const item = row.original as any;
-      const user = item?.user;
+      const item = row.original;
+      const user = item?.user as unknown as { fullName?: string; email?: string; image?: string } | undefined;
       const name = user?.fullName || "User";
       const email = user?.email || "No Email";
       const avatarUrl = user?.image ? (user.image.startsWith("http") ? user.image : `${config.serverURL}${user.image}`) : null;
@@ -216,7 +220,7 @@ const supportTableColumns: ColumnDef<ISupportTicket>[] = [
     accessorKey: "title",
     header: () => <div className="font-bold">Subject</div>,
     cell: ({ row }) => {
-      const item = row.original as any;
+      const item = row.original;
       return <span className="font-medium text-stone-700 truncate max-w-[200px] block">{item.title}</span>;
     },
   },
@@ -224,7 +228,7 @@ const supportTableColumns: ColumnDef<ISupportTicket>[] = [
     accessorKey: "createdAt",
     header: () => <div className="text-center font-bold">Created</div>,
     cell: ({ row }) => {
-      const item = row.original as any;
+      const item = row.original;
       return (
         <p className="text-center text-stone-500 font-medium text-sm">
           {new Date(item.createdAt).toLocaleDateString()}
@@ -236,7 +240,7 @@ const supportTableColumns: ColumnDef<ISupportTicket>[] = [
     accessorKey: "status",
     header: () => <div className="text-center font-bold">Status</div>,
     cell: ({ row }) => {
-      const item = row.original as any;
+      const item = row.original;
       const status = item.status;
       return (
         <div className="flex justify-center">

@@ -1,18 +1,29 @@
 import SubscribersTable from "@/components/page/subscribers/SubscribersTable";
 import { myFetch } from "@/utils/myFetch";
 import { config } from "@/config/env-config";
+import { ISubscriber } from "@/types/subscriber";
 
-const SubscribersPage = async ({ searchParams }: { searchParams: Promise<any> }) => {
+interface DBUser {
+  _id?: string;
+  id?: string;
+  fullName?: string;
+  email?: string;
+  image?: string;
+  status?: string;
+  createdAt?: string;
+}
+
+const SubscribersPage = async ({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) => {
   const { searchTerm, page, status } = await searchParams;
 
   // Build query parameters for the backend request
   const queryParams = new URLSearchParams();
-  if (searchTerm) queryParams.append("searchTerm", searchTerm);
-  if (page) queryParams.append("page", page);
-  if (status) queryParams.append("status", status);
+  if (typeof searchTerm === "string") queryParams.append("searchTerm", searchTerm);
+  if (typeof page === "string") queryParams.append("page", page);
+  if (typeof status === "string") queryParams.append("status", status);
   queryParams.append("limit", "10");
 
-  let subscribers: any[] = [];
+  let subscribers: ISubscriber[] = [];
   let meta = { page: 1, totalPage: 1, total: 0 };
 
   try {
@@ -25,7 +36,7 @@ const SubscribersPage = async ({ searchParams }: { searchParams: Promise<any> })
       const dbUsers = res.data.users;
       const defaultAvatar = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23F3EDE2'/%3E%3Cpath d='M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z' fill='%236F4E37'/%3E%3C/svg%3E";
 
-      subscribers = dbUsers.map((dbUser: any) => {
+      subscribers = dbUsers.map((dbUser: DBUser) => {
         let avatarUrl = dbUser.image;
         if (!avatarUrl) {
           avatarUrl = defaultAvatar;
@@ -63,12 +74,15 @@ const SubscribersPage = async ({ searchParams }: { searchParams: Promise<any> })
     console.error("Error fetching subscribers from API:", error);
   }
 
+  const term = typeof searchTerm === "string" ? searchTerm : undefined;
+  const stat = typeof status === "string" ? status : undefined;
+
   return (
     <>
       <SubscribersTable 
         subscribers={subscribers} 
         meta={meta}
-        filters={{ searchTerm, status }}
+        filters={{ searchTerm: term, status: stat }}
       />
     </>
   );
