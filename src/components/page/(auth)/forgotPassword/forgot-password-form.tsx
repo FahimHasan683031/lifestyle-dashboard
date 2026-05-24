@@ -16,6 +16,7 @@ import Image from "next/image";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import BackButton from "@/components/shared/back-button";
+import { myFetch } from "@/utils/myFetch";
 
 export function ForgotPasswordForm({
   className,
@@ -24,23 +25,33 @@ export function ForgotPasswordForm({
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     toast.loading("Sending...", {
       id: "forgot-password-toast",
     });
-    e.preventDefault();
+
     const formData = new FormData(e.currentTarget);
-    const payload = {
-      email: formData.get("email"),
-    };
-    console.log(payload);
+    const email = formData.get("email");
 
     try {
-      //! perform your api call here...
+      const res = await myFetch("/auth/forget-password", {
+        method: "POST",
+        body: { email },
+      });
 
-      toast.success("OTP sent to your email", { id: "forgot-password-toast" });
-      router.push(`/otp-verify?email=${payload.email}`);
+      if (res.success) {
+        toast.success("OTP sent to your email", { id: "forgot-password-toast" });
+        router.push(`/otp-verify?email=${email}`);
+      } else {
+        toast.error(res.message || res.error || "Failed to send OTP", {
+          id: "forgot-password-toast",
+        });
+      }
     } catch (error: unknown) {
-      console.log("Error fetching data:", error);
+      console.error("Error sending OTP:", error);
+      toast.error("An unexpected error occurred. Please try again.", {
+        id: "forgot-password-toast",
+      });
     }
   };
 
@@ -51,8 +62,8 @@ export function ForgotPasswordForm({
           <span className="absolute left-6 top-6">
             <BackButton />
           </span>
-          <div className="flex justify-center">
-            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          <div className="flex justify-center relative w-[160px] h-[55px] mx-auto">
+            <Image src="/logo.png" alt="logo" fill className="object-contain" priority />
           </div>
           <CardTitle className="text-[28px] font-bold text-[#333333]">Forgot Password</CardTitle>
           <CardDescription className="text-[#888888] text-[15px]">

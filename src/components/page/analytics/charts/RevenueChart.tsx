@@ -12,44 +12,64 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ChevronDown } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-const data = [
-  { month: "Jan", revenue: 4500 },
-  { month: "Feb", revenue: 5000 },
-  { month: "Mar", revenue: 3000 },
-  { month: "Apr", revenue: 4000 },
-  { month: "May", revenue: 6200 },
-  { month: "Jun", revenue: 5000 },
-  { month: "Jul", revenue: 5100 },
-  { month: "Aug", revenue: 3800 },
-  { month: "Sep", revenue: 5500 },
-  { month: "Oct", revenue: 7000 },
-  { month: "Nov", revenue: 5200 },
-  { month: "Dec", revenue: 7500 },
-];
+interface RevenueChartProps {
+  data?: Array<{ month: string; revenue: number }>;
+  year: number;
+}
+
+const SELECTABLE_YEARS = ["2024", "2025", "2026", "2027", "2028"];
 
 const CustomTooltip = ({ active, payload }: any) => {
   if (active && payload && payload.length) {
     return (
-      <div className="bg-[#fcd978] text-white font-bold text-lg px-4 py-2 rounded-md shadow-md">
-        ${payload[0].value}
+      <div className="bg-[#fcd978] text-[#6F4E37] font-bold text-base px-4 py-2 rounded-xl shadow-md border border-amber-200">
+        ${payload[0].value.toLocaleString()}
       </div>
     );
   }
   return null;
 };
 
-const RevenueChart = () => {
+const RevenueChart = ({ data = [], year }: RevenueChartProps) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const handleYearChange = (val: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("year", val);
+    router.push(`/?${params.toString()}`);
+  };
+
   return (
-    <Card className="w-full bg-white shadow-sm border-0 rounded-2xl p-2 pt-6">
+    <Card className="w-full bg-white shadow-[0_4px_30px_rgb(0,0,0,0.015)] border border-gray-50 rounded-3xl p-2 pt-6">
       <CardHeader className="flex flex-row items-center justify-between pb-8">
-        <CardTitle className="text-[24px] font-bold text-[#333333]">
+        <CardTitle className="text-[20px] font-bold text-[#6F4E37]">
           Revenue
         </CardTitle>
-        <div className="flex items-center gap-2 border border-gray-200 px-3 py-1 rounded-md text-sm text-gray-500 cursor-pointer">
-          2026 <ChevronDown className="h-4 w-4" />
-        </div>
+        <Select value={year.toString()} onValueChange={handleYearChange}>
+          <SelectTrigger className="w-28 border border-gray-200 rounded-lg text-sm text-gray-500 bg-white h-9 font-semibold">
+            <SelectValue placeholder="Year" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {SELECTABLE_YEARS.map((y) => (
+                <SelectItem key={y} value={y} className="font-semibold text-gray-600">
+                  {y}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
       </CardHeader>
       <CardContent>
         <div className="h-[300px] w-full">
@@ -67,22 +87,22 @@ const RevenueChart = () => {
               <CartesianGrid
                 strokeDasharray="8 8"
                 vertical={false}
-                stroke="#eee"
+                stroke="#f9f9f9"
               />
               <XAxis
                 dataKey="month"
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#888", fontSize: 14 }}
+                tick={{ fill: "#999", fontSize: 13, fontWeight: 500 }}
                 dy={10}
               />
               <YAxis
                 axisLine={false}
                 tickLine={false}
-                tick={{ fill: "#888", fontSize: 14 }}
-                tickFormatter={(value) => (value === 0 ? "0" : `${value / 1000}K`)}
+                tick={{ fill: "#999", fontSize: 13, fontWeight: 500 }}
+                tickFormatter={(value) => (value === 0 ? "0" : value >= 1000 ? `${(value / 1000).toFixed(0)}K` : value)}
               />
-              <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#fcd978', strokeWidth: 2, strokeDasharray: '5 5' }} />
+              <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#fcd978', strokeWidth: 1.5, strokeDasharray: '5 5' }} />
               <Area
                 type="monotone"
                 dataKey="revenue"

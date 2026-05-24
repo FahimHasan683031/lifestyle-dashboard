@@ -10,6 +10,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronDown, Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,30 +27,70 @@ import TablePagination from "@/components/shared/table-pagination";
 const filterOptions = ["All", "Active", "Expire"];
 
 interface SubscribersTableProps {
-  initialSubscribers: ISubscriber[];
+  subscribers: ISubscriber[];
+  filters?: {
+    searchTerm?: string;
+    status?: string;
+  };
+  meta: {
+    page: number;
+    totalPage: number;
+    total: number;
+  };
 }
 
-const SubscribersTable = ({ initialSubscribers }: SubscribersTableProps) => {
-  const [searchTerm, setSearchTerm] = React.useState("");
-  const [filter, setFilter] = React.useState("Active");
+const SubscribersTable = ({ subscribers = [], filters, meta }: SubscribersTableProps) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  // Filter subscribers based on search term and selected status
-  const filteredData = React.useMemo(() => {
-    return initialSubscribers.filter((sub) => {
-      const matchesSearch =
-        sub.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        sub.email.toLowerCase().includes(searchTerm.toLowerCase());
-      
-      const matchesFilter =
-        filter === "All" || sub.status.toLowerCase() === filter.toLowerCase();
+  // Search input state initialized from query params
+  const [searchValue, setSearchValue] = React.useState(filters?.searchTerm || "");
 
-      return matchesSearch && matchesFilter;
-    });
-  }, [initialSubscribers, searchTerm, filter]);
+  // Initial status filter state
+  const initialFilter =
+    filters?.status === "restricted"
+      ? "Expire"
+      : filters?.status === "active"
+      ? "Active"
+      : "All";
+  const [filter, setFilter] = React.useState(initialFilter);
+
+  // Debounced search query parameter syncing
+  React.useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (searchValue.trim()) {
+        params.set("searchTerm", searchValue.trim());
+      } else {
+        params.delete("searchTerm");
+      }
+      params.set("page", "1"); // Reset to page 1 on search
+      router.push(`/subscribers?${params.toString()}`);
+    }, 400);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchValue, router, searchParams]);
+
+  // Handle status filter updates
+  const handleFilterChange = (selectedFilter: string) => {
+    setFilter(selectedFilter);
+    const params = new URLSearchParams(searchParams.toString());
+    
+    if (selectedFilter === "Active") {
+      params.set("status", "active");
+    } else if (selectedFilter === "Expire") {
+      params.set("status", "restricted");
+    } else {
+      params.delete("status");
+    }
+    
+    params.set("page", "1"); // Reset to page 1 on filter
+    router.push(`/subscribers?${params.toString()}`);
+  };
 
   // Set up React Table
   const table = useReactTable<ISubscriber>({
-    data: filteredData,
+    data: subscribers,
     columns: subscriberTableColumns as ColumnDef<ISubscriber>[],
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -60,7 +101,7 @@ const SubscribersTable = ({ initialSubscribers }: SubscribersTableProps) => {
   return (
     <div className="w-full flex flex-col gap-6 animate-fadeIn h-full pb-10">
       
-      {/* Top action bar (floating on grey bg) */}
+      {/* Top action bar */}
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         
         {/* Search Input */}
@@ -69,8 +110,8 @@ const SubscribersTable = ({ initialSubscribers }: SubscribersTableProps) => {
           <input 
             type="text" 
             placeholder="Search Here..." 
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
             className="w-full pl-12 pr-4 py-2 bg-white rounded-full outline-none focus:ring-1 focus:ring-[#fcd978] text-sm text-gray-600 h-[50px] placeholder:text-gray-400 shadow-[0_2px_15px_rgb(0,0,0,0.02)]"
           />
         </div>
@@ -90,7 +131,7 @@ const SubscribersTable = ({ initialSubscribers }: SubscribersTableProps) => {
             {filterOptions.map((item) => (
               <DropdownMenuItem
                 key={item}
-                onClick={() => setFilter(item)}
+                onClick={() => handleFilterChange(item)}
                 className="cursor-pointer"
               >
                 {item}
@@ -101,7 +142,7 @@ const SubscribersTable = ({ initialSubscribers }: SubscribersTableProps) => {
 
       </div>
 
-      {/* Table Section (Inside white card) */}
+      {/* Table Section */}
       <div className="w-full bg-white rounded-2xl shadow-[0_4px_30px_rgb(0,0,0,0.02)] overflow-hidden">
         <DashboardTable 
           table={table} 
@@ -110,11 +151,11 @@ const SubscribersTable = ({ initialSubscribers }: SubscribersTableProps) => {
         />
       </div>
       
-      {/* Pagination (floating on grey bg) */}
+      {/* Pagination */}
       <div className="flex justify-center w-full">
         <TablePagination 
           table={table} 
-          meta={{ page: 1, totalPage: Math.ceil(filteredData.length / 10) || 1, total: filteredData.length }} 
+          meta={meta} 
         />
       </div>
 

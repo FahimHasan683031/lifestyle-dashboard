@@ -2,7 +2,10 @@
 
 import { Button } from "@/components/ui/button";
 import dynamic from "next/dynamic";
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
+import { myFetch } from "@/utils/myFetch";
+import { toast } from "react-hot-toast";
+import { Loader2 } from "lucide-react";
 
 // Dynamically import JoditEditor with SSR disabled
 const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
@@ -10,15 +13,59 @@ const JoditEditor = dynamic(() => import("jodit-react"), { ssr: false });
 const PrivacyPolicyEditor = () => {
   const editor = useRef(null);
   const [content, setContent] = useState("");
+  const [isLoading, setIsLoading] = useState(true);
+  const [isPublishing, setIsPublishing] = useState(false);
 
-  const handlePublish = () => {
-    console.log("Publishing Privacy Policy Content:", content);
-    // Dynamic logic or alert
+  // Fetch existing privacy policy on mount
+  useEffect(() => {
+    const fetchPrivacyPolicy = async () => {
+      setIsLoading(true);
+      try {
+        const res = await myFetch("/public/privacy-policy", { cache: "no-store" });
+        if (res.success && res.data?.content) {
+          setContent(res.data.content);
+        }
+      } catch (err) {
+        console.error("Error loading Privacy Policy:", err);
+        toast.error("Failed to load existing Privacy Policy");
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchPrivacyPolicy();
+  }, []);
+
+  // Publish updated privacy policy
+  const handlePublish = async () => {
+    setIsPublishing(true);
+    toast.loading("Publishing Privacy Policy...", { id: "publish-privacy" });
+    
+    try {
+      const res = await myFetch("/public", {
+        method: "POST",
+        body: {
+          type: "privacy-policy",
+          content,
+        },
+      });
+
+      if (res.success) {
+        toast.success("Privacy Policy published successfully!", { id: "publish-privacy" });
+      } else {
+        toast.error(res.message || "Failed to publish Privacy Policy", { id: "publish-privacy" });
+      }
+    } catch (err) {
+      console.error("Error publishing Privacy Policy:", err);
+      toast.error("Failed to publish Privacy Policy", { id: "publish-privacy" });
+    } finally {
+      setIsPublishing(false);
+    }
   };
 
   const config = {
     readonly: false,
-    placeholder: "Type Here",
+    placeholder: "Type Here...",
     height: 500,
     theme: "default",
     toolbarButtonSize: "middle",
@@ -54,23 +101,35 @@ const PrivacyPolicyEditor = () => {
 
   return (
     <div className="flex flex-col gap-6 w-full h-full animate-fadeIn pb-10">
-      {/* Editor White Card */}
-      <div className="w-full bg-white rounded-2xl p-8 shadow-[0_4px_30px_rgb(0,0,0,0.02)] border-0">
-        <JoditEditor
-          ref={editor}
-          value={content}
-          config={config as never}
-          onBlur={(newContent) => setContent(newContent)}
-        />
-      </div>
+      {/* Editor White Card / Loader */}
+      {isLoading ? (
+        <div className="flex flex-col items-center justify-center w-full h-[500px] bg-white rounded-2xl border border-gray-100 shadow-[0_4px_30px_rgb(0,0,0,0.015)]">
+          <Loader2 className="h-10 w-10 text-[#6F4E37] animate-spin mb-4" />
+          <p className="text-gray-400 font-medium text-sm animate-pulse">Loading editor...</p>
+        </div>
+      ) : (
+        <div className="w-full bg-white rounded-2xl p-8 shadow-[0_4px_30px_rgb(0,0,0,0.02)] border border-gray-100/50">
+          <JoditEditor
+            ref={editor}
+            value={content}
+            config={config as never}
+            onBlur={(newContent) => setContent(newContent)}
+          />
+        </div>
+      )}
 
       {/* Action Button at bottom-right */}
       <div className="flex justify-end w-full">
         <Button 
           onClick={handlePublish}
-          className="bg-[#fcd978] hover:bg-[#fcd978]/90 text-black font-bold text-base h-12 w-[180px] sm:w-[220px] rounded-lg shadow-sm transition-colors"
+          disabled={isLoading || isPublishing}
+          className="bg-[#fcd978] hover:bg-[#fcd978]/90 text-[#6F4E37] font-bold text-base h-12 w-[180px] sm:w-[220px] rounded-lg shadow-sm transition-colors flex items-center justify-center gap-2"
         >
-          Publish Now
+          {isPublishing ? (
+            <Loader2 className="h-5 w-5 animate-spin text-[#6F4E37]" />
+          ) : (
+            "Publish Now"
+          )}
         </Button>
       </div>
     </div>

@@ -27,6 +27,7 @@ import {
   FormItem,
   FormMessage,
 } from "@/components/ui/form";
+import { myFetch } from "@/utils/myFetch";
 
 // zod schema for form validation
 const FormSchema = z
@@ -49,7 +50,7 @@ export function ResetPasswordForm({
   const [isConfPasswordVisible, setIsConfPasswordVisible] = useState(false);
   const router = useRouter();
   const searchParams = useSearchParams();
-  const token = searchParams?.get("auth");
+  const token = searchParams?.get("token");
 
   // define form
   const form = useForm<z.infer<typeof FormSchema>>({
@@ -65,17 +66,31 @@ export function ResetPasswordForm({
     toast.loading("Reseting...", {
       id: "reset-password-toast",
     });
-    console.log(values, token);
 
     try {
-      //! perform your api call here...
+      const res = await myFetch(`/auth/reset-password?token=${token}`, {
+        method: "POST",
+        body: {
+          newPassword: values.newPassword,
+          confirmPassword: values.confirmPassword,
+        },
+      });
 
-      toast.success("Reseted successfully", {
+      if (res.success) {
+        toast.success("Password reset successfully", {
+          id: "reset-password-toast",
+        });
+        router.push(`/login`);
+      } else {
+        toast.error(res.message || res.error || "Failed to reset password", {
+          id: "reset-password-toast",
+        });
+      }
+    } catch (error: unknown) {
+      console.error("Error resetting password:", error);
+      toast.error("An unexpected error occurred. Please try again.", {
         id: "reset-password-toast",
       });
-      router.push(`/login`);
-    } catch (error: unknown) {
-      console.log(error);
     }
   };
 
@@ -83,8 +98,8 @@ export function ResetPasswordForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white">
         <CardHeader className="text-center space-y-6 pb-8">
-          <div className="flex justify-center">
-            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          <div className="flex justify-center relative w-[160px] h-[55px] mx-auto">
+            <Image src="/logo.png" alt="logo" fill className="object-contain" priority />
           </div>
           <CardTitle className="text-[28px] font-bold text-[#333333]">Reset Password</CardTitle>
           <CardDescription className="text-[#888888] text-[15px]">

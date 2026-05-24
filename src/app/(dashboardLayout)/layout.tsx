@@ -8,6 +8,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar";
 import Link from "next/link";
+import Image from "next/image";
 
 export default function DashboardLayout({
   children,
@@ -21,7 +22,9 @@ export default function DashboardLayout({
         <div className="flex items-center gap-4">
           <SidebarTrigger className="xl:hidden" />
           <Link href="/">
-            <h1 className="text-[32px] md:text-[40px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+            <div className="relative w-[130px] h-[40px] md:w-[150px] md:h-[45px] flex items-center shrink-0">
+              <Image src="/logo.png" alt="logo" fill className="object-contain" priority />
+            </div>
           </Link>
         </div>
         <div className="flex items-center gap-4">

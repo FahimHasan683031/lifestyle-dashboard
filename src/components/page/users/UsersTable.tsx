@@ -12,6 +12,8 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 import { ChevronDown, Search } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import toast from "react-hot-toast";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,26 +26,124 @@ import userTableColumns from "@/components/tableColumns/userTableColumn";
 import { IUser } from "@/types/user";
 import DashboardTable from "@/components/shared/table";
 import TablePagination from "@/components/shared/table-pagination";
+import { myFetch } from "@/utils/myFetch";
 
 const filterOptions = ["All", "Active", "Block"];
 
 const UsersTable = ({ users = [], filters, meta }: any) => {
-  const [filter, setFilter] = React.useState("Active");
+  const router = useRouter();
+  const searchParams = useSearchParams();
 
-  // Mock table with exactly 7 rows just for visual consistency with design
+  // Search input state
+  const [searchValue, setSearchValue] = React.useState(filters?.searchTerm || "");
+
+  // Initial drop-down filter state
+  const initialFilter =
+    filters?.status === "restricted"
+      ? "Block"
+      : filters?.status === "active"
+      ? "Active"
+      : "All";
+  const [filter, setFilter] = React.useState(initialFilter);
+
+  // Debounced search query parameter syncing
+  React.useEffect(() => {
+    const delayDebounce = setTimeout(() => {
+      const params = new URLSearchParams(searchParams.toString());
+      if (searchValue.trim()) {
+        params.set("searchTerm", searchValue.trim());
+      } else {
+        params.delete("searchTerm");
+      }
+      params.set("page", "1"); // Reset to first page on search
+      router.push(`/users?${params.toString()}`);
+    }, 400);
+
+    return () => clearTimeout(delayDebounce);
+  }, [searchValue, router, searchParams]);
+
+  // Handle status filter updates
+  const handleFilterChange = (selectedFilter: string) => {
+    setFilter(selectedFilter);
+    const params = new URLSearchParams(searchParams.toString());
+    
+    if (selectedFilter === "Active") {
+      params.set("status", "active");
+    } else if (selectedFilter === "Block") {
+      params.set("status", "restricted");
+    } else {
+      params.delete("status");
+    }
+    
+    params.set("page", "1"); // Reset to page 1 on filter
+    router.push(`/users?${params.toString()}`);
+  };
+
+  // Handle user deletion calling DELETE /user/:id (reusable styled DeleteModal handles confirmation)
+  const handleDeleteUser = async (id: string) => {
+    toast.loading("Deleting user...", { id: "delete-user" });
+
+    try {
+      const res = await myFetch(`/user/${id}`, {
+        method: "DELETE",
+      });
+
+      if (res.success) {
+        toast.success("User deleted successfully", { id: "delete-user" });
+        router.refresh();
+      } else {
+        toast.error(res.message || res.error || "Failed to delete user", { id: "delete-user" });
+      }
+    } catch (error) {
+      console.error("Error deleting user:", error);
+      toast.error("An unexpected error occurred. Please try again.", { id: "delete-user" });
+    }
+  };
+
+  // Handle blocking and activating (unblocking) users calling PATCH /user/status/:id
+  const handleToggleBlock = async (id: string, currentStatus: string) => {
+    const newStatus = currentStatus === "restricted" ? "active" : "restricted";
+    const toastMsg = newStatus === "restricted" ? "Blocking user..." : "Activating user...";
+    const successMsg = newStatus === "restricted" ? "User blocked successfully" : "User activated successfully";
+
+    toast.loading(toastMsg, { id: "toggle-status" });
+
+    try {
+      const res = await myFetch(`/user/status/${id}`, {
+        method: "PATCH",
+        body: { status: newStatus },
+      });
+
+      if (res.success) {
+        toast.success(successMsg, { id: "toggle-status" });
+        router.refresh();
+      } else {
+        toast.error(res.message || res.error || "Failed to update user status", { id: "toggle-status" });
+      }
+    } catch (error) {
+      console.error("Error toggling user status:", error);
+      toast.error("An unexpected error occurred. Please try again.", { id: "toggle-status" });
+    }
+  };
+
+  // Build the react-table instance with dynamic data and delete meta hook
   const table = useReactTable<IUser>({
-    data: Array.from({ length: 7 }).map((_, i) => ({ ...users[0], _id: String(i) })) as any,
+    data: users,
     columns: userTableColumns as ColumnDef<IUser>[],
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    meta: {
+      onDelete: handleDeleteUser,
+      onToggleBlock: handleToggleBlock,
+    },
   });
 
   return (
     <div className="w-full flex flex-col gap-6 animate-fadeIn h-full pb-10">
       
-      {/* Top action bar (floating on grey bg) */}
+      {/* Top action bar */}
       <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
         
         {/* Search */}
@@ -52,6 +152,8 @@ const UsersTable = ({ users = [], filters, meta }: any) => {
           <input 
             type="text" 
             placeholder="Search Here..." 
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
             className="w-full pl-12 pr-4 py-2 bg-white rounded-full outline-none focus:ring-1 focus:ring-[#fcd978] text-sm text-gray-600 h-[50px] placeholder:text-gray-400 shadow-[0_2px_15px_rgb(0,0,0,0.02)]"
           />
         </div>
@@ -71,7 +173,7 @@ const UsersTable = ({ users = [], filters, meta }: any) => {
             {filterOptions.map((item) => (
               <DropdownMenuItem
                 key={item}
-                onClick={() => setFilter(item)}
+                onClick={() => handleFilterChange(item)}
                 className="cursor-pointer"
               >
                 {item}
@@ -82,14 +184,14 @@ const UsersTable = ({ users = [], filters, meta }: any) => {
 
       </div>
 
-      {/* Table Section (Inside white card) */}
+      {/* Table Section */}
       <div className="w-full bg-white rounded-2xl shadow-[0_4px_30px_rgb(0,0,0,0.02)] overflow-hidden">
         <DashboardTable table={table} columns={userTableColumns} headerClassName="bg-[#FFFDF9] text-[#6F4E37] font-bold border-b-0" />
       </div>
       
-      {/* Pagination (floating on grey bg) */}
+      {/* Pagination */}
       <div className="flex justify-center w-full">
-        <TablePagination table={table} meta={{ page: 1, totalPage: 10, total: 100 }} />
+        <TablePagination table={table} meta={meta} />
       </div>
 
     </div>

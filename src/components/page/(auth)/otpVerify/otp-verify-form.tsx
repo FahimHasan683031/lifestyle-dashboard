@@ -32,8 +32,8 @@ import {
 } from "@/components/ui/input-otp";
 
 const FormSchema = z.object({
-  oneTimeCode: z.string().min(5, {
-    message: "Your one-time password must be 5 digits.",
+  oneTimeCode: z.string().min(6, {
+    message: "Your one-time password must be 6 digits.",
   }),
 });
 export function OtpVerifyForm({
@@ -61,19 +61,29 @@ export function OtpVerifyForm({
       id: "verify-otp-toast",
     });
 
-    const payload = {
-      oneTimeCode: Number(values.oneTimeCode),
-      email,
-    };
-    console.log(payload);
-
     try {
-      //! perform your api call here...
+      const res = await myFetch("/auth/verify-account", {
+        method: "POST",
+        body: {
+          email,
+          oneTimeCode: values.oneTimeCode,
+        },
+      });
 
-      toast.success("OTP verified successfully", { id: "verify-otp-toast" });
-      router.push(`/reset-password?auth=demoAuthToken`);
+      if (res.success) {
+        const resetToken = res.data?.token || res.data?.accessToken || "";
+        toast.success("OTP verified successfully", { id: "verify-otp-toast" });
+        router.push(`/reset-password?token=${resetToken}`);
+      } else {
+        toast.error(res.message || res.error || "Verification failed", {
+          id: "verify-otp-toast",
+        });
+      }
     } catch (error: unknown) {
-      console.log(error);
+      console.error("Error verifying OTP:", error);
+      toast.error("An unexpected error occurred. Please try again.", {
+        id: "verify-otp-toast",
+      });
     }
   };
 
@@ -104,12 +114,12 @@ export function OtpVerifyForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white">
         <CardHeader className="text-center space-y-6 pb-8">
-          <div className="flex justify-center">
-            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          <div className="flex justify-center relative w-[160px] h-[55px] mx-auto">
+            <Image src="/logo.png" alt="logo" fill className="object-contain" priority />
           </div>
           <CardTitle className="text-[28px] font-bold text-[#333333]">Verify OTP</CardTitle>
           <CardDescription className="text-[#888888] text-[15px]">
-            We sent a reset link to <strong>{email}</strong>. Enter 5 digit code
+            We sent a reset link to <strong>{email}</strong>. Enter 6 digit code
             that is mentioned in the email.
           </CardDescription>
         </CardHeader>
@@ -127,7 +137,7 @@ export function OtpVerifyForm({
                         <FormItem>
                           <FormControl>
                             <InputOTP
-                              maxLength={5}
+                              maxLength={6}
                               pattern={REGEXP_ONLY_DIGITS}
                               {...field}
                             >
@@ -137,6 +147,7 @@ export function OtpVerifyForm({
                                 <InputOTPSlot index={2} />
                                 <InputOTPSlot index={3} />
                                 <InputOTPSlot index={4} />
+                                <InputOTPSlot index={5} />
                               </InputOTPGroup>
                             </InputOTP>
                           </FormControl>

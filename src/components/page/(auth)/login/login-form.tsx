@@ -18,6 +18,8 @@ import { EyeIcon, EyeOffIcon } from "lucide-react";
 import Link from "next/link";
 import toast from "react-hot-toast";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useAuthContext } from "@/contexts/AuthContext";
+import { myFetch } from "@/utils/myFetch";
 
 export function LoginForm({
   className,
@@ -26,26 +28,54 @@ export function LoginForm({
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const router = useRouter();
   const redirect = useSearchParams().get("redirect");
+  const { setToken, setUser } = useAuthContext();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
     toast.loading("Logging in...", {
       id: "login",
     });
-    e.preventDefault();
+
     const formData = new FormData(e.currentTarget);
-    const payload = {
-      email: formData.get("email"),
-      password: formData.get("password"),
-    };
-    console.log(payload);
+    const email = formData.get("email");
+    const password = formData.get("password");
 
     try {
-      //! perform your api call here..
+      const res = await myFetch("/auth/admin-login", {
+        method: "POST",
+        body: { email, password },
+      });
 
-      toast.success("Login successful", { id: "login" });
-      router.push(redirect || "/");
+      if (res.success) {
+        const token = res.data?.accessToken || res.data?.token;
+        if (token) {
+          setToken(token);
+
+          // Attempt to extract or fetch user profile data
+          let userProfile = res.data?.user;
+          if (!userProfile) {
+            const profileRes = await myFetch("/user/profile", { token });
+            if (profileRes.success && profileRes.data) {
+              userProfile = profileRes.data;
+            }
+          }
+
+          if (userProfile) {
+            setUser(JSON.stringify(userProfile));
+          }
+
+          toast.success("Login successful", { id: "login" });
+          router.push(redirect || "/");
+          router.refresh();
+        } else {
+          toast.error("Authentication failed: No token returned", { id: "login" });
+        }
+      } else {
+        toast.error(res.message || res.error || "Login failed", { id: "login" });
+      }
     } catch (error: unknown) {
-      console.log("Error fetching data:", error);
+      console.error("Error during login:", error);
+      toast.error("An error occurred. Please try again.", { id: "login" });
     }
   };
 
@@ -53,8 +83,8 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="py-8 px-4 md:px-10 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border-0 border-t-[6px] border-t-[#fcd978] rounded-3xl bg-white">
         <CardHeader className="text-center space-y-6 pb-8">
-          <div className="flex justify-center">
-            <h1 className="text-[44px] font-extrabold text-[#6F4E37] tracking-wide">LOGO</h1>
+          <div className="flex justify-center relative w-[160px] h-[55px] mx-auto">
+            <Image src="/logo.png" alt="logo" fill className="object-contain" priority />
           </div>
           <CardTitle className="text-[28px] font-bold text-[#333333]">Sign In</CardTitle>
         </CardHeader>

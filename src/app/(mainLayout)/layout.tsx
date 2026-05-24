@@ -10,10 +10,8 @@ export default function MainLayout({
     <div className="flex min-h-screen w-full bg-white overflow-hidden">
       {/* Left panel - Branding (Hidden on mobile) */}
       <div className="hidden lg:flex w-1/2 bg-[#fcd978] items-center justify-center border-r">
-        <div className="flex items-center justify-center w-full max-w-md aspect-square px-8 border-2 border-dashed border-white/50 rounded-2xl">
-          <span className="text-3xl font-bold text-white/80 tracking-widest text-center">
-            LOGO<br/>PLACEHOLDER
-          </span>
+        <div className="relative w-full max-w-md aspect-square px-8">
+          <Image src="/logo.png" alt="logo" fill className="object-contain p-8" priority />
         </div>
       </div>
 
