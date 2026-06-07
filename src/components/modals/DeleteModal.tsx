@@ -31,7 +31,7 @@ const DeleteModal = ({
 }: TDeleteModalProps) => {
   const [open, setOpen] = useState(false);
   return (
-    <AlertDialog open={open}>
+    <AlertDialog open={open} onOpenChange={setOpen}>
       <span onClick={() => setOpen(true)}>{triggerBtn}</span>
       <AlertDialogContent>
         <AlertDialogHeader>
@@ -48,7 +48,10 @@ const DeleteModal = ({
             Cancel
           </AlertDialogCancel>
           <AlertDialogAction
-            onClick={() => action(itemId)}
+            onClick={async () => {
+              setOpen(false);
+              await action(itemId);
+            }}
             className="bg-red-500 hover:bg-red-700"
           >
             {actionBtnText || "Continue"}

@@ -130,6 +130,7 @@ const UsersTable = ({ users = [], filters, meta }: any) => {
   const table = useReactTable<IUser>({
     data: users,
     columns: userTableColumns as ColumnDef<IUser>[],
+    getRowId: (row) => row._id,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),

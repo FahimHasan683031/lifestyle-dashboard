@@ -119,6 +119,7 @@ const SupportTable = ({ tickets = [], filters, meta }: SupportTableProps) => {
   const table = useReactTable<ISupportTicket>({
     data: tickets || [],
     columns: supportTableColumns as ColumnDef<ISupportTicket>[],
+    getRowId: (row) => String(row._id),
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     getCoreRowModel: getCoreRowModel(),
