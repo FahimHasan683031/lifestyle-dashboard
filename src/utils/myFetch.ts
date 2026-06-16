@@ -3,6 +3,8 @@
 
 import { config } from "@/config/env-config";
 import { getToken } from "./get-token";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 export interface FetchResponse {
   success: boolean;
@@ -62,6 +64,16 @@ export const myFetch = async (
 
     const data = await response.json();
 
+    // Clear session and redirect if token is expired/unauthorized on the backend
+    if (response.status === 401 && !url.startsWith("/auth/")) {
+      try {
+        const cookieStore = await cookies();
+        cookieStore.delete("accessToken");
+        cookieStore.delete("user");
+      } catch {}
+      redirect("/login");
+    }
+
     if (response.ok) {
       return {
         success: data?.success ?? true,
@@ -79,6 +91,11 @@ export const myFetch = async (
       error: data?.errorMessages || "Request failed",
     };
   } catch (error) {
+    // Bubble up Next.js redirect exceptions
+    if (error && typeof error === "object" && "digest" in error && String((error as any).digest).startsWith("NEXT_REDIRECT")) {
+      throw error;
+    }
+
     return {
       success: false,
       data: null,

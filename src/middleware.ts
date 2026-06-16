@@ -15,8 +15,6 @@ export function middleware(request: NextRequest) {
   // 1. Retrieve the accessToken from cookies
   const accessToken = request.cookies.get("accessToken")?.value;
 
-  console.log(`\n>>> [MIDDLEWARE] Intercepted path: "${pathname}" | Token found: ${accessToken ? "YES (value present)" : "NO (cookie is missing)"}`);
-
   // 2. If the user is trying to access an authentication page
   if (AUTH_ROUTES.some((route) => pathname.startsWith(route))) {
     // If they already have an access token, redirect them to the dashboard home

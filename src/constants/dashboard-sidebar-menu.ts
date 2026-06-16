@@ -8,6 +8,8 @@ import {
   User,
   UserCheck,
   UsersRound,
+  Sparkles,
+  Smile,
 } from "lucide-react";
 
 export const sidebarMenu = {
@@ -27,6 +29,16 @@ export const sidebarMenu = {
       title: "Category Management",
       url: "/categories",
       icon: Layers,
+    },
+    {
+      title: "Animation Management",
+      url: "/animations",
+      icon: Sparkles,
+    },
+    {
+      title: "Character Management",
+      url: "/characters",
+      icon: Smile,
     },
     {
       title: "Subscription Management",
