@@ -12,6 +12,7 @@ import { toast } from "react-hot-toast";
 interface ICharacter {
   _id: string;
   name: string;
+  description: string;
   createTaskImage: string;
   markAsDoneImage: string;
   setTomorrowTaskImage: string;
@@ -30,6 +31,7 @@ export default function CharacterManagementPage() {
   // Add Character States
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [characterName, setCharacterName] = useState("");
+  const [characterDescription, setCharacterDescription] = useState("");
   const [createTaskFile, setCreateTaskFile] = useState<File | null>(null);
   const [markAsDoneFile, setMarkAsDoneFile] = useState<File | null>(null);
   const [setTomorrowFile, setSetTomorrowFile] = useState<File | null>(null);
@@ -46,6 +48,7 @@ export default function CharacterManagementPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedCharacter, setSelectedCharacter] = useState<ICharacter | null>(null);
   const [editCharacterName, setEditCharacterName] = useState("");
+  const [editCharacterDescription, setEditCharacterDescription] = useState("");
   const [editCreateTaskFile, setEditCreateTaskFile] = useState<File | null>(null);
   const [editMarkAsDoneFile, setEditMarkAsDoneFile] = useState<File | null>(null);
   const [editSetTomorrowFile, setEditSetTomorrowFile] = useState<File | null>(null);
@@ -113,6 +116,10 @@ export default function CharacterManagementPage() {
       toast.error("Please enter a character name");
       return;
     }
+    if (!characterDescription.trim()) {
+      toast.error("Please enter a character description");
+      return;
+    }
     if (!createTaskFile || !markAsDoneFile || !setTomorrowFile) {
       toast.error("Please upload all three stage images");
       return;
@@ -126,7 +133,10 @@ export default function CharacterManagementPage() {
       formData.append("createTaskImage", createTaskFile);
       formData.append("markAsDoneImage", markAsDoneFile);
       formData.append("setTomorrowTaskImage", setTomorrowFile);
-      formData.append("data", JSON.stringify({ name: characterName.trim() }));
+      formData.append("data", JSON.stringify({ 
+        name: characterName.trim(),
+        description: characterDescription.trim() 
+      }));
 
       const res = await myFetch("/character/create", {
         method: "POST",
@@ -136,6 +146,7 @@ export default function CharacterManagementPage() {
       if (res.success) {
         toast.success("Character created successfully", { id: "add-character" });
         setCharacterName("");
+        setCharacterDescription("");
         setCreateTaskFile(null);
         setMarkAsDoneFile(null);
         setSetTomorrowFile(null);
@@ -159,6 +170,7 @@ export default function CharacterManagementPage() {
   const handleOpenEdit = (character: ICharacter) => {
     setSelectedCharacter(character);
     setEditCharacterName(character.name);
+    setEditCharacterDescription(character.description || "");
     
     setEditCreateTaskFile(null);
     setEditMarkAsDoneFile(null);
@@ -178,6 +190,10 @@ export default function CharacterManagementPage() {
       toast.error("Please enter a character name");
       return;
     }
+    if (!editCharacterDescription.trim()) {
+      toast.error("Please enter a character description");
+      return;
+    }
 
     setIsSubmittingEdit(true);
     toast.loading("Saving changes...", { id: "edit-character" });
@@ -193,7 +209,10 @@ export default function CharacterManagementPage() {
       if (editSetTomorrowFile) {
         formData.append("setTomorrowTaskImage", editSetTomorrowFile);
       }
-      formData.append("data", JSON.stringify({ name: editCharacterName.trim() }));
+      formData.append("data", JSON.stringify({ 
+        name: editCharacterName.trim(),
+        description: editCharacterDescription.trim() 
+      }));
 
       const res = await myFetch(`/character/${selectedCharacter._id}`, {
         method: "PATCH",
@@ -203,6 +222,7 @@ export default function CharacterManagementPage() {
       if (res.success) {
         toast.success("Character updated successfully", { id: "edit-character" });
         setEditCharacterName("");
+        setEditCharacterDescription("");
         setEditCreateTaskFile(null);
         setEditMarkAsDoneFile(null);
         setEditSetTomorrowFile(null);
@@ -277,6 +297,7 @@ export default function CharacterManagementPage() {
               onClick={() => {
                 setIsAddModalOpen(false);
                 setCharacterName("");
+                setCharacterDescription("");
                 setCreateTaskFile(null);
                 setMarkAsDoneFile(null);
                 setSetTomorrowFile(null);
@@ -301,6 +322,17 @@ export default function CharacterManagementPage() {
                     onChange={(e) => setCharacterName(e.target.value)}
                     placeholder="Type Name Here..."
                     className="w-full border border-gray-200 rounded-xl h-12 px-4 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-gray-800 mb-2">Description</label>
+                  <textarea 
+                    value={characterDescription}
+                    onChange={(e) => setCharacterDescription(e.target.value)}
+                    placeholder="Type Description Here..."
+                    rows={3}
+                    className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700 resize-none"
                   />
                 </div>
 
@@ -467,9 +499,14 @@ export default function CharacterManagementPage() {
                   </div>
 
                   {/* Character Name */}
-                  <h3 className="font-bold text-[#6F4E37] text-base whitespace-nowrap text-center truncate max-w-full px-1 tracking-tight mb-3">
+                  <h3 className="font-bold text-[#6F4E37] text-base whitespace-nowrap text-center truncate max-w-full px-1 tracking-tight mb-1">
                     {char.name}
                   </h3>
+
+                  {/* Character Description */}
+                  <p className="text-xs text-gray-500 text-center line-clamp-2 max-w-full px-2 mb-3 min-h-[32px]" title={char.description}>
+                    {char.description}
+                  </p>
 
                   {/* Stage Switcher Controls (Thumbnails) */}
                   <div className="flex justify-between items-center gap-2.5 w-full bg-gray-50/70 p-2 rounded-xl border border-gray-100/50 mb-4">
@@ -556,6 +593,7 @@ export default function CharacterManagementPage() {
             onClick={() => {
               setIsEditModalOpen(false);
               setEditCharacterName("");
+              setEditCharacterDescription("");
               setEditCreateTaskFile(null);
               setEditMarkAsDoneFile(null);
               setEditSetTomorrowFile(null);
@@ -581,6 +619,17 @@ export default function CharacterManagementPage() {
                   onChange={(e) => setEditCharacterName(e.target.value)}
                   placeholder="Type Name Here..."
                   className="w-full border border-gray-200 rounded-xl h-12 px-4 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-gray-800 mb-2">Description</label>
+                <textarea 
+                  value={editCharacterDescription}
+                  onChange={(e) => setEditCharacterDescription(e.target.value)}
+                  placeholder="Type Description Here..."
+                  rows={3}
+                  className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700 resize-none"
                 />
               </div>
 

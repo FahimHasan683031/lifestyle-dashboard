@@ -12,6 +12,7 @@ import { toast } from "react-hot-toast";
 interface IAnimation {
   _id: string;
   name: string;
+  description: string;
   file: string;
   createdAt: string;
   updatedAt: string;
@@ -24,6 +25,7 @@ export default function AnimationManagementPage() {
   // Add Animation States
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
   const [animationName, setAnimationName] = useState("");
+  const [animationDescription, setAnimationDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
@@ -33,6 +35,7 @@ export default function AnimationManagementPage() {
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [selectedAnimation, setSelectedAnimation] = useState<IAnimation | null>(null);
   const [editAnimationName, setEditAnimationName] = useState("");
+  const [editAnimationDescription, setEditAnimationDescription] = useState("");
   const [editSelectedFile, setEditSelectedFile] = useState<File | null>(null);
   const [editPreviewUrl, setEditPreviewUrl] = useState<string | null>(null);
   const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
@@ -96,6 +99,10 @@ export default function AnimationManagementPage() {
       toast.error("Please enter an animation name");
       return;
     }
+    if (!animationDescription.trim()) {
+      toast.error("Please enter an animation description");
+      return;
+    }
     if (!selectedFile) {
       toast.error("Please select a GIF animation file");
       return;
@@ -107,7 +114,10 @@ export default function AnimationManagementPage() {
     try {
       const formData = new FormData();
       formData.append("file", selectedFile);
-      formData.append("data", JSON.stringify({ name: animationName.trim() }));
+      formData.append("data", JSON.stringify({ 
+        name: animationName.trim(),
+        description: animationDescription.trim() 
+      }));
 
       const res = await myFetch("/animation/create", {
         method: "POST",
@@ -117,6 +127,7 @@ export default function AnimationManagementPage() {
       if (res.success) {
         toast.success("Animation uploaded successfully", { id: "add-animation" });
         setAnimationName("");
+        setAnimationDescription("");
         setSelectedFile(null);
         setPreviewUrl(null);
         setIsAddModalOpen(false);
@@ -136,6 +147,7 @@ export default function AnimationManagementPage() {
   const handleOpenEdit = (animation: IAnimation) => {
     setSelectedAnimation(animation);
     setEditAnimationName(animation.name);
+    setEditAnimationDescription(animation.description || "");
     setEditSelectedFile(null);
     if (animation.file) {
       const url = animation.file.startsWith("http")
@@ -155,6 +167,10 @@ export default function AnimationManagementPage() {
       toast.error("Please enter an animation name");
       return;
     }
+    if (!editAnimationDescription.trim()) {
+      toast.error("Please enter an animation description");
+      return;
+    }
 
     setIsSubmittingEdit(true);
     toast.loading("Saving changes...", { id: "edit-animation" });
@@ -164,7 +180,10 @@ export default function AnimationManagementPage() {
       if (editSelectedFile) {
         formData.append("file", editSelectedFile);
       }
-      formData.append("data", JSON.stringify({ name: editAnimationName.trim() }));
+      formData.append("data", JSON.stringify({ 
+        name: editAnimationName.trim(),
+        description: editAnimationDescription.trim() 
+      }));
 
       const res = await myFetch(`/animation/${selectedAnimation._id}`, {
         method: "PATCH",
@@ -174,6 +193,7 @@ export default function AnimationManagementPage() {
       if (res.success) {
         toast.success("Animation updated successfully", { id: "edit-animation" });
         setEditAnimationName("");
+        setEditAnimationDescription("");
         setEditSelectedFile(null);
         setEditPreviewUrl(null);
         setSelectedAnimation(null);
@@ -236,6 +256,7 @@ export default function AnimationManagementPage() {
               onClick={() => {
                 setIsAddModalOpen(false);
                 setAnimationName("");
+                setAnimationDescription("");
                 setSelectedFile(null);
                 setPreviewUrl(null);
               }}
@@ -291,6 +312,17 @@ export default function AnimationManagementPage() {
                     onChange={(e) => setAnimationName(e.target.value)}
                     placeholder="Type Here..."
                     className="w-full border border-gray-200 rounded-xl h-12 px-4 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-bold text-gray-800 mb-2">Description</label>
+                  <textarea 
+                    value={animationDescription}
+                    onChange={(e) => setAnimationDescription(e.target.value)}
+                    placeholder="Type description here..."
+                    rows={3}
+                    className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700 resize-none"
                   />
                 </div>
 
@@ -365,6 +397,11 @@ export default function AnimationManagementPage() {
                     {animation.name}
                   </h3>
 
+                  {/* Animation Description */}
+                  <p className="text-xs text-gray-500 text-center line-clamp-2 max-w-full px-2 mt-1 min-h-[32px]" title={animation.description}>
+                    {animation.description}
+                  </p>
+
                   {/* Action Buttons */}
                   <div className="flex items-center gap-2 mt-1.5 w-full justify-center">
                     <Button 
@@ -405,13 +442,14 @@ export default function AnimationManagementPage() {
         <DialogContent hideClose className="p-0 border-0 rounded-2xl w-[90vw] max-w-[600px] bg-white shadow-2xl overflow-visible">
           {/* Custom Close Button */}
           <button 
-            onClick={() => {
-              setIsEditModalOpen(false);
-              setEditAnimationName("");
-              setEditSelectedFile(null);
-              setEditPreviewUrl(null);
-              setSelectedAnimation(null);
-            }}
+              onClick={() => {
+                setIsEditModalOpen(false);
+                setEditAnimationName("");
+                setEditAnimationDescription("");
+                setEditSelectedFile(null);
+                setEditPreviewUrl(null);
+                setSelectedAnimation(null);
+              }}
             className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 bg-white border border-gray-100 rounded-full flex items-center justify-center text-[#EF4444] shadow-md hover:bg-gray-50 z-50 transition-colors font-bold"
           >
             ✕
@@ -464,6 +502,17 @@ export default function AnimationManagementPage() {
                   onChange={(e) => setEditAnimationName(e.target.value)}
                   placeholder="Type Here..."
                   className="w-full border border-gray-200 rounded-xl h-12 px-4 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-gray-800 mb-2">Description</label>
+                <textarea 
+                  value={editAnimationDescription}
+                  onChange={(e) => setEditAnimationDescription(e.target.value)}
+                  placeholder="Type description here..."
+                  rows={3}
+                  className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700 resize-none"
                 />
               </div>
 
