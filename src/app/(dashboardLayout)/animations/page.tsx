@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { PlusCircle, Upload, Sparkles, Trash2, Edit2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import DeleteModal from "@/components/modals/DeleteModal";
 import { myFetch } from "@/utils/myFetch";
 import { config } from "@/config/env-config";
@@ -14,6 +15,7 @@ interface IAnimation {
   name: string;
   description: string;
   file: string;
+  isDefault: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -28,6 +30,7 @@ export default function AnimationManagementPage() {
   const [animationDescription, setAnimationDescription] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [isDefault, setIsDefault] = useState(false);
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
   const addFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -38,6 +41,7 @@ export default function AnimationManagementPage() {
   const [editAnimationDescription, setEditAnimationDescription] = useState("");
   const [editSelectedFile, setEditSelectedFile] = useState<File | null>(null);
   const [editPreviewUrl, setEditPreviewUrl] = useState<string | null>(null);
+  const [editIsDefault, setEditIsDefault] = useState(false);
   const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -116,7 +120,8 @@ export default function AnimationManagementPage() {
       formData.append("file", selectedFile);
       formData.append("data", JSON.stringify({ 
         name: animationName.trim(),
-        description: animationDescription.trim() 
+        description: animationDescription.trim(),
+        isDefault 
       }));
 
       const res = await myFetch("/animation/create", {
@@ -130,6 +135,7 @@ export default function AnimationManagementPage() {
         setAnimationDescription("");
         setSelectedFile(null);
         setPreviewUrl(null);
+        setIsDefault(false);
         setIsAddModalOpen(false);
         fetchAnimations();
       } else {
@@ -148,6 +154,7 @@ export default function AnimationManagementPage() {
     setSelectedAnimation(animation);
     setEditAnimationName(animation.name);
     setEditAnimationDescription(animation.description || "");
+    setEditIsDefault(animation.isDefault || false);
     setEditSelectedFile(null);
     if (animation.file) {
       const url = animation.file.startsWith("http")
@@ -182,7 +189,8 @@ export default function AnimationManagementPage() {
       }
       formData.append("data", JSON.stringify({ 
         name: editAnimationName.trim(),
-        description: editAnimationDescription.trim() 
+        description: editAnimationDescription.trim(),
+        isDefault: editIsDefault
       }));
 
       const res = await myFetch(`/animation/${selectedAnimation._id}`, {
@@ -197,6 +205,7 @@ export default function AnimationManagementPage() {
         setEditSelectedFile(null);
         setEditPreviewUrl(null);
         setSelectedAnimation(null);
+        setEditIsDefault(false);
         setIsEditModalOpen(false);
         fetchAnimations();
       } else {
@@ -259,6 +268,7 @@ export default function AnimationManagementPage() {
                 setAnimationDescription("");
                 setSelectedFile(null);
                 setPreviewUrl(null);
+                setIsDefault(false);
               }}
               className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 bg-white border border-gray-100 rounded-full flex items-center justify-center text-[#EF4444] shadow-md hover:bg-gray-50 z-50 transition-colors font-bold"
             >
@@ -266,7 +276,7 @@ export default function AnimationManagementPage() {
             </button>
             
             <div className="p-8 pb-10 pt-12">
-              <h3 className="text-[28px] font-bold text-[#6F4E37] mb-8">Add Animation</h3>
+              <DialogTitle className="text-[28px] font-bold text-[#6F4E37] mb-8">Add Animation</DialogTitle>
               
               <div className="flex flex-col gap-6">
                 <div>
@@ -326,6 +336,26 @@ export default function AnimationManagementPage() {
                   />
                 </div>
 
+                <div className="flex items-center space-x-3 bg-gray-50 border border-gray-100 p-4 rounded-xl cursor-pointer hover:bg-gray-100/50 transition-colors">
+                  <Checkbox 
+                    id="isDefault" 
+                    checked={isDefault} 
+                    onCheckedChange={(checked) => setIsDefault(!!checked)} 
+                    className="border-[#6F4E37]/30 data-[state=checked]:bg-[#6F4E37] data-[state=checked]:border-[#6F4E37] h-4 w-4 rounded"
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label
+                      htmlFor="isDefault"
+                      className="text-sm font-bold text-gray-800 cursor-pointer select-none"
+                    >
+                      Set as Default Animation
+                    </label>
+                    <p className="text-[11px] text-gray-400 font-medium leading-normal">
+                      Only one default animation can exist. Enabling this will unset the previous default.
+                    </p>
+                  </div>
+                </div>
+
                 <Button 
                   onClick={handleAddAnimationSubmit}
                   disabled={isSubmittingAdd}
@@ -371,8 +401,18 @@ export default function AnimationManagementPage() {
               return (
                 <div 
                   key={animation._id} 
-                  className="group flex flex-col items-center gap-3.5 p-5 rounded-2xl border border-gray-100/70 hover:border-[#fcd978]/30 bg-gradient-to-b from-white to-[#FDFDFD] hover:to-[#FDFBF7] hover:shadow-[0_8px_30px_rgba(111,78,55,0.06)] transition-all duration-300 relative w-full"
+                  className={`group flex flex-col items-center gap-3.5 p-5 rounded-2xl border ${
+                    animation.isDefault 
+                      ? "border-[#fcd978] bg-[#FDFBF7]/40 shadow-[0_4px_25px_rgba(111,78,55,0.04)]" 
+                      : "border-gray-100/70"
+                  } hover:border-[#fcd978]/30 bg-gradient-to-b from-white to-[#FDFDFD] hover:to-[#FDFBF7] hover:shadow-[0_8px_30px_rgba(111,78,55,0.06)] transition-all duration-300 relative w-full`}
                 >
+                  {/* Default Badge */}
+                  {animation.isDefault && (
+                    <span className="absolute top-3 left-3 bg-[#6F4E37] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm z-10">
+                      Default
+                    </span>
+                  )}
                   {/* GIF Preview Container */}
                   <div className="h-24 w-24 relative flex items-center justify-center overflow-hidden transition-all duration-300 group-hover:scale-110 bg-transparent shrink-0">
                     {fileUrl ? (
@@ -449,6 +489,7 @@ export default function AnimationManagementPage() {
                 setEditSelectedFile(null);
                 setEditPreviewUrl(null);
                 setSelectedAnimation(null);
+                setEditIsDefault(false);
               }}
             className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 bg-white border border-gray-100 rounded-full flex items-center justify-center text-[#EF4444] shadow-md hover:bg-gray-50 z-50 transition-colors font-bold"
           >
@@ -456,7 +497,7 @@ export default function AnimationManagementPage() {
           </button>
           
           <div className="p-8 pb-10 pt-12">
-            <h3 className="text-[28px] font-bold text-[#6F4E37] mb-8">Edit Animation</h3>
+            <DialogTitle className="text-[28px] font-bold text-[#6F4E37] mb-8">Edit Animation</DialogTitle>
             
             <div className="flex flex-col gap-6">
               <div>
@@ -514,6 +555,26 @@ export default function AnimationManagementPage() {
                   rows={3}
                   className="w-full border border-gray-200 rounded-xl p-3 outline-none focus:ring-1 focus:ring-[#fcd978] placeholder:text-gray-400 font-semibold text-gray-700 resize-none"
                 />
+              </div>
+
+              <div className="flex items-center space-x-3 bg-gray-50 border border-gray-100 p-4 rounded-xl cursor-pointer hover:bg-gray-100/50 transition-colors">
+                <Checkbox 
+                  id="editIsDefault" 
+                  checked={editIsDefault} 
+                  onCheckedChange={(checked) => setEditIsDefault(!!checked)} 
+                  className="border-[#6F4E37]/30 data-[state=checked]:bg-[#6F4E37] data-[state=checked]:border-[#6F4E37] h-4 w-4 rounded"
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="editIsDefault"
+                    className="text-sm font-bold text-gray-800 cursor-pointer select-none"
+                  >
+                    Set as Default Animation
+                  </label>
+                  <p className="text-[11px] text-gray-400 font-medium leading-normal">
+                    Only one default animation can exist. Enabling this will unset the previous default.
+                  </p>
+                </div>
               </div>
 
               <Button 

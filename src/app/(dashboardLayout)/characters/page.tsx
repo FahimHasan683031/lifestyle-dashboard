@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import { PlusCircle, Upload, Smile, Trash2, Edit2, Loader2, Image as ImageIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogTrigger, DialogTitle } from "@/components/ui/dialog";
 import DeleteModal from "@/components/modals/DeleteModal";
 import { myFetch } from "@/utils/myFetch";
 import { config } from "@/config/env-config";
@@ -16,6 +17,7 @@ interface ICharacter {
   createTaskImage: string;
   markAsDoneImage: string;
   setTomorrowTaskImage: string;
+  isDefault: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -38,6 +40,7 @@ export default function CharacterManagementPage() {
   const [createTaskPreview, setCreateTaskPreview] = useState<string | null>(null);
   const [markAsDonePreview, setMarkAsDonePreview] = useState<string | null>(null);
   const [setTomorrowPreview, setSetTomorrowPreview] = useState<string | null>(null);
+  const [isDefault, setIsDefault] = useState(false);
   const [isSubmittingAdd, setIsSubmittingAdd] = useState(false);
 
   const createTaskInputRef = useRef<HTMLInputElement>(null);
@@ -55,6 +58,7 @@ export default function CharacterManagementPage() {
   const [editCreateTaskPreview, setEditCreateTaskPreview] = useState<string | null>(null);
   const [editMarkAsDonePreview, setEditMarkAsDonePreview] = useState<string | null>(null);
   const [editSetTomorrowPreview, setEditSetTomorrowPreview] = useState<string | null>(null);
+  const [editIsDefault, setEditIsDefault] = useState(false);
   const [isSubmittingEdit, setIsSubmittingEdit] = useState(false);
 
   const editCreateTaskInputRef = useRef<HTMLInputElement>(null);
@@ -135,7 +139,8 @@ export default function CharacterManagementPage() {
       formData.append("setTomorrowTaskImage", setTomorrowFile);
       formData.append("data", JSON.stringify({ 
         name: characterName.trim(),
-        description: characterDescription.trim() 
+        description: characterDescription.trim(),
+        isDefault
       }));
 
       const res = await myFetch("/character/create", {
@@ -153,6 +158,7 @@ export default function CharacterManagementPage() {
         setCreateTaskPreview(null);
         setMarkAsDonePreview(null);
         setSetTomorrowPreview(null);
+        setIsDefault(false);
         setIsAddModalOpen(false);
         fetchCharacters();
       } else {
@@ -171,6 +177,7 @@ export default function CharacterManagementPage() {
     setSelectedCharacter(character);
     setEditCharacterName(character.name);
     setEditCharacterDescription(character.description || "");
+    setEditIsDefault(character.isDefault || false);
     
     setEditCreateTaskFile(null);
     setEditMarkAsDoneFile(null);
@@ -211,7 +218,8 @@ export default function CharacterManagementPage() {
       }
       formData.append("data", JSON.stringify({ 
         name: editCharacterName.trim(),
-        description: editCharacterDescription.trim() 
+        description: editCharacterDescription.trim(),
+        isDefault: editIsDefault
       }));
 
       const res = await myFetch(`/character/${selectedCharacter._id}`, {
@@ -230,6 +238,7 @@ export default function CharacterManagementPage() {
         setEditMarkAsDonePreview(null);
         setEditSetTomorrowPreview(null);
         setSelectedCharacter(null);
+        setEditIsDefault(false);
         setIsEditModalOpen(false);
         fetchCharacters();
       } else {
@@ -304,6 +313,7 @@ export default function CharacterManagementPage() {
                 setCreateTaskPreview(null);
                 setMarkAsDonePreview(null);
                 setSetTomorrowPreview(null);
+                setIsDefault(false);
               }}
               className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 bg-white border border-gray-100 rounded-full flex items-center justify-center text-[#EF4444] shadow-md hover:bg-gray-50 z-50 transition-colors font-bold"
             >
@@ -311,7 +321,7 @@ export default function CharacterManagementPage() {
             </button>
             
             <div className="p-8 pb-10 pt-12">
-              <h3 className="text-[28px] font-bold text-[#6F4E37] mb-6">Add Character</h3>
+              <DialogTitle className="text-[28px] font-bold text-[#6F4E37] mb-6">Add Character</DialogTitle>
               
               <div className="flex flex-col gap-6">
                 <div>
@@ -424,6 +434,26 @@ export default function CharacterManagementPage() {
                   </div>
                 </div>
 
+                <div className="flex items-center space-x-3 bg-gray-50 border border-gray-100 p-4 rounded-xl cursor-pointer hover:bg-gray-100/50 transition-colors mt-2">
+                  <Checkbox 
+                    id="isDefault" 
+                    checked={isDefault} 
+                    onCheckedChange={(checked) => setIsDefault(!!checked)} 
+                    className="border-[#6F4E37]/30 data-[state=checked]:bg-[#6F4E37] data-[state=checked]:border-[#6F4E37] h-4 w-4 rounded"
+                  />
+                  <div className="grid gap-1.5 leading-none">
+                    <label
+                      htmlFor="isDefault"
+                      className="text-sm font-bold text-gray-800 cursor-pointer select-none"
+                    >
+                      Set as Default Character
+                    </label>
+                    <p className="text-[11px] text-gray-400 font-medium leading-normal">
+                      Only one default character can exist. Enabling this will unset the previous default.
+                    </p>
+                  </div>
+                </div>
+
                 <Button 
                   onClick={handleAddCharacterSubmit}
                   disabled={isSubmittingAdd}
@@ -477,8 +507,18 @@ export default function CharacterManagementPage() {
               return (
                 <div 
                   key={char._id} 
-                  className="group flex flex-col items-center p-5 rounded-2xl border border-gray-100 bg-gradient-to-b from-white to-[#FDFDFD] hover:to-[#FDFBF7] hover:shadow-[0_12px_30px_rgba(111,78,55,0.06)] hover:border-[#fcd978]/30 transition-all duration-300 relative w-full"
+                  className={`group flex flex-col items-center p-5 rounded-2xl border ${
+                    char.isDefault 
+                      ? "border-[#fcd978] bg-[#FDFBF7]/40 shadow-[0_4px_25px_rgba(111,78,55,0.04)]" 
+                      : "border-gray-100"
+                  } bg-gradient-to-b from-white to-[#FDFDFD] hover:to-[#FDFBF7] hover:shadow-[0_12px_30px_rgba(111,78,55,0.06)] hover:border-[#fcd978]/30 transition-all duration-300 relative w-full`}
                 >
+                  {/* Default Badge */}
+                  {char.isDefault && (
+                    <span className="absolute top-3 left-3 bg-[#6F4E37] text-white text-[9px] font-bold px-2 py-0.5 rounded-full shadow-sm z-10">
+                      Default
+                    </span>
+                  )}
                   {/* Large Primary Preview Container */}
                   <div className="h-32 w-32 relative flex items-center justify-center overflow-hidden transition-all duration-300 group-hover:scale-105 bg-transparent shrink-0 mb-4 rounded-xl">
                     {activeImageUrl ? (
@@ -601,6 +641,7 @@ export default function CharacterManagementPage() {
               setEditMarkAsDonePreview(null);
               setEditSetTomorrowPreview(null);
               setSelectedCharacter(null);
+              setEditIsDefault(false);
             }}
             className="absolute -top-5 left-1/2 -translate-x-1/2 w-10 h-10 bg-white border border-gray-100 rounded-full flex items-center justify-center text-[#EF4444] shadow-md hover:bg-gray-50 z-50 transition-colors font-bold"
           >
@@ -608,7 +649,7 @@ export default function CharacterManagementPage() {
           </button>
           
           <div className="p-8 pb-10 pt-12">
-            <h3 className="text-[28px] font-bold text-[#6F4E37] mb-6">Edit Character</h3>
+            <DialogTitle className="text-[28px] font-bold text-[#6F4E37] mb-6">Edit Character</DialogTitle>
             
             <div className="flex flex-col gap-6">
               <div>
@@ -733,6 +774,26 @@ export default function CharacterManagementPage() {
                       onChange={(e) => handleFileChange(e, setEditSetTomorrowFile, setEditSetTomorrowPreview)} 
                     />
                   </div>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-3 bg-gray-50 border border-gray-100 p-4 rounded-xl cursor-pointer hover:bg-gray-100/50 transition-colors mt-2">
+                <Checkbox 
+                  id="editIsDefault" 
+                  checked={editIsDefault} 
+                  onCheckedChange={(checked) => setEditIsDefault(!!checked)} 
+                  className="border-[#6F4E37]/30 data-[state=checked]:bg-[#6F4E37] data-[state=checked]:border-[#6F4E37] h-4 w-4 rounded"
+                />
+                <div className="grid gap-1.5 leading-none">
+                  <label
+                    htmlFor="editIsDefault"
+                    className="text-sm font-bold text-gray-800 cursor-pointer select-none"
+                  >
+                    Set as Default Character
+                  </label>
+                  <p className="text-[11px] text-gray-400 font-medium leading-normal">
+                    Only one default character can exist. Enabling this will unset the previous default.
+                  </p>
                 </div>
               </div>
 
